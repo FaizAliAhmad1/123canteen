@@ -1,0 +1,35 @@
+{
+  "name": "campus-bite-canteen",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mobile-first college canteen pre-ordering web application built with Next.js, TypeScript, Tailwind CSS, and Supabase.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "node tests/run-unit.mjs",
+    "test:integration": "node tests/integration/phase11-e2e.mjs",
+    "test:load": "node tests/load/phase11-load-test.mjs"
+  },
+  "dependencies": {
+    "@supabase/ssr": "0.7.0",
+    "@supabase/supabase-js": "2.75.0",
+    "next": "15.5.29",
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
+    "@types/node": "^20.17.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "autoprefixer": "^10.4.20",
+    "eslint": "^9.22.0",
+    "eslint-config-next": "15.5.29",
+    "postcss": "^8.4.49",
+    "tailwindcss": "3.4.19",
+    "typescript": "5.8.3"
+  }
+}

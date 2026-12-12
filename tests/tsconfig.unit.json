@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "target": "ES2022",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "baseUrl": "..",
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "files": [
+    "../src/lib/auth/redirects.ts",
+    "../src/lib/canteen/format.ts",
+    "../src/lib/canteen/image-validation.ts",
+    "../src/lib/realtime/connection.ts",
+    "../src/lib/student/cart-storage.ts"
+  ]
+}
