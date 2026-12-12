@@ -16,9 +16,9 @@ const VARIANT_STYLES: Record<ButtonVariant, string> = {
 };
 
 const SIZE_STYLES: Record<ButtonSize, string> = {
-  sm: "h-9 px-3 text-xs",
-  md: "h-10 px-4 text-sm",
-  lg: "h-11 px-5 text-sm",
+  sm: "min-h-[38px] px-3 text-xs",
+  md: "min-h-[42px] px-4 text-sm",
+  lg: "min-h-[46px] px-5 text-sm",
 };
 
 const BASE_STYLES =

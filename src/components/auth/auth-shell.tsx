@@ -28,7 +28,7 @@ export function AuthShell({
           {topAction ?? (
             <Link
               href="/"
-              className="text-xs font-medium text-stone-600 underline decoration-stone-300 underline-offset-4 hover:text-stone-900"
+              className="inline-flex min-h-[36px] shrink-0 items-center text-xs font-medium text-stone-600 underline decoration-stone-300 underline-offset-4 hover:text-stone-900"
             >
               Back to Home
             </Link>

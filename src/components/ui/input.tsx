@@ -12,7 +12,7 @@ interface BaseFieldProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 const INPUT_CLASS =
-  "w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-500";
+  "min-h-[44px] w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-base sm:text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-500";
 
 export const TextField = forwardRef<HTMLInputElement, BaseFieldProps>(
   ({ id, label, hint, error, className, ...props }, ref) => {
@@ -92,7 +92,7 @@ export const PasswordField = forwardRef<
           type="button"
           onClick={() => setVisible((prev) => !prev)}
           aria-label={visible ? `Hide ${label}` : `Show ${label}`}
-          className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-xl text-stone-500 transition-colors hover:text-stone-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+          className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl text-stone-500 transition-colors hover:text-stone-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
         >
           {visible ? (
             <EyeOffIcon className="h-4 w-4" />

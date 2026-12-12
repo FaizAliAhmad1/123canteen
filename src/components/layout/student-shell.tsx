@@ -149,7 +149,7 @@ function StudentShellInner({
                       value={selectedCanteen.id}
                       disabled={isSwitching}
                       onChange={(e) => void handleSelectCanteen(e.target.value)}
-                      className="h-7 max-w-[165px] rounded-lg border border-stone-300 bg-stone-50 px-2 text-xs font-semibold text-stone-900 focus:border-brand-500 focus:outline-none disabled:opacity-60"
+                      className="min-h-[36px] max-w-[165px] rounded-lg border border-stone-300 bg-stone-50 px-2.5 text-xs font-semibold text-stone-900 focus:border-brand-500 focus:outline-none disabled:opacity-60"
                     >
                       {activeCanteens.map((c) => (
                         <option key={c.id} value={c.id}>
@@ -229,7 +229,7 @@ function StudentShellInner({
 
       <nav
         aria-label="Student navigation"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-stone-200 bg-white/95 backdrop-blur"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-stone-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
       >
         <div className="mx-auto grid h-16 max-w-2xl grid-cols-4 px-2">
           {STUDENT_NAV.map((item) => {
