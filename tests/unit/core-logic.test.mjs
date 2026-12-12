@@ -7,9 +7,12 @@ const require = createRequire(import.meta.url);
 const distDir = process.env.CAMPUSBITE_UNIT_DIST;
 assert.ok(distDir, "CAMPUSBITE_UNIT_DIST environment variable is required");
 
-const { sanitizeRedirectPath, resolveRoleDestination } = require(
-  path.join(distDir, "lib/auth/redirects.js")
-);
+const {
+  parseAuthPortal,
+  resolveLoginPathForPath,
+  sanitizeRedirectPath,
+  resolveRoleDestination,
+} = require(path.join(distDir, "lib/auth/redirects.js"));
 const {
   formatINR,
   formatSqlTime,
@@ -63,6 +66,20 @@ test("resolveRoleDestination enforces strict role-to-route boundaries", () => {
     resolveRoleDestination("canteen_admin", "/canteen/orders", true),
     "/canteen/orders"
   );
+});
+
+test("parseAuthPortal and resolveLoginPathForPath map routes to dedicated portals", () => {
+  assert.equal(parseAuthPortal("student"), "student");
+  assert.equal(parseAuthPortal("canteen"), "canteen");
+  assert.equal(parseAuthPortal("admin"), null);
+  assert.equal(parseAuthPortal(null), null);
+
+  assert.equal(resolveLoginPathForPath("/student"), "/login/student");
+  assert.equal(resolveLoginPathForPath("/student/orders?tab=active"), "/login/student");
+  assert.equal(resolveLoginPathForPath("/canteen"), "/login/canteen");
+  assert.equal(resolveLoginPathForPath("/canteen/pickup"), "/login/canteen");
+  assert.equal(resolveLoginPathForPath("/profile"), "/login");
+  assert.equal(resolveLoginPathForPath("//evil.example/canteen"), "/login");
 });
 
 test("formatINR, SQL time, pickup window (Asia/Kolkata), and elapsed helpers format accurately", () => {

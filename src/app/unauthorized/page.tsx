@@ -21,12 +21,20 @@ export default async function UnauthorizedPage({
   const isNoCanteen =
     params.reason === "no_canteen" || ctx.status === "no_canteen_assignment";
   const isUnauthorizedCanteen = params.reason === "unauthorized_canteen";
+  const logoutRedirect =
+    isNoCanteen || ctx.profile?.role === "canteen_admin"
+      ? "/login/canteen"
+      : ctx.profile?.role === "student"
+        ? "/login/student"
+        : "/login";
 
   return (
     <AuthShell
       title="Access Restricted"
       description="Your account does not have permission to view that workspace."
-      topAction={ctx.user ? <LogoutButton label="Sign Out" /> : undefined}
+      topAction={
+        ctx.user ? <LogoutButton label="Sign Out" redirectTo={logoutRedirect} /> : undefined
+      }
     >
       <Alert tone="warning">
         {isNoCanteen
@@ -36,7 +44,13 @@ export default async function UnauthorizedPage({
             : "You do not have permission to access the requested page."}
       </Alert>
       <div className="flex flex-col gap-2">
-        {ctx.user ? <LogoutButton variant="secondary" className="w-full" /> : null}
+        {ctx.user ? (
+          <LogoutButton
+            variant="secondary"
+            className="w-full"
+            redirectTo={logoutRedirect}
+          />
+        ) : null}
         <LinkButton href="/" variant="outline" className="w-full">
           Return to Home
         </LinkButton>

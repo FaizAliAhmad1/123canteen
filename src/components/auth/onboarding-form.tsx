@@ -23,6 +23,7 @@ interface OnboardingFormProps {
   email: string;
   initialFullName: string;
   initialAccountType?: "student" | "canteen";
+  lockedAccountType?: "student" | "canteen";
   initialCollegeName?: string;
   initialCanteenName?: string;
 }
@@ -31,11 +32,14 @@ export function OnboardingForm({
   email,
   initialFullName,
   initialAccountType = "student",
+  lockedAccountType,
   initialCollegeName = "",
   initialCanteenName = "",
 }: OnboardingFormProps) {
   const router = useRouter();
-  const [accountType, setAccountType] = useState<"student" | "canteen">(initialAccountType);
+  const [accountType, setAccountType] = useState<"student" | "canteen">(
+    lockedAccountType ?? initialAccountType
+  );
   const [fullName, setFullName] = useState(initialFullName);
   const [joiningCode, setJoiningCode] = useState("");
   const [collegeName, setCollegeName] = useState(initialCollegeName);
@@ -150,28 +154,30 @@ export function OnboardingForm({
     autoAttemptedRef.current = true;
 
     try {
-      const pendingCanteenRaw = window.localStorage.getItem(
-        PENDING_CANTEEN_ONBOARDING_STORAGE_KEY
-      );
-      if (pendingCanteenRaw) {
-        window.localStorage.removeItem(PENDING_CANTEEN_ONBOARDING_STORAGE_KEY);
-        const parsed = JSON.parse(pendingCanteenRaw) as {
-          collegeName?: string;
-          canteenName?: string;
-        };
-        const col = parsed.collegeName?.trim() || initialCollegeName.trim();
-        const can = parsed.canteenName?.trim() || initialCanteenName.trim();
-        setAccountType("canteen");
-        if (col) setCollegeName(col);
-        if (can) setCanteenName(can);
-        if (col.length >= 2 && can.length >= 2 && initialFullName.trim().length >= 2) {
-          void submitCanteenOnboarding(col, can, initialFullName);
+      if (lockedAccountType !== "student") {
+        const pendingCanteenRaw = window.localStorage.getItem(
+          PENDING_CANTEEN_ONBOARDING_STORAGE_KEY
+        );
+        if (pendingCanteenRaw) {
+          window.localStorage.removeItem(PENDING_CANTEEN_ONBOARDING_STORAGE_KEY);
+          const parsed = JSON.parse(pendingCanteenRaw) as {
+            collegeName?: string;
+            canteenName?: string;
+          };
+          const col = parsed.collegeName?.trim() || initialCollegeName.trim();
+          const can = parsed.canteenName?.trim() || initialCanteenName.trim();
+          setAccountType("canteen");
+          if (col) setCollegeName(col);
+          if (can) setCanteenName(can);
+          if (col.length >= 2 && can.length >= 2 && initialFullName.trim().length >= 2) {
+            void submitCanteenOnboarding(col, can, initialFullName);
+          }
+          return;
         }
-        return;
       }
 
       if (
-        initialAccountType === "canteen" &&
+        (lockedAccountType ?? initialAccountType) === "canteen" &&
         initialCollegeName.trim().length >= 2 &&
         initialCanteenName.trim().length >= 2 &&
         initialFullName.trim().length >= 2
@@ -184,12 +190,14 @@ export function OnboardingForm({
         return;
       }
 
-      const pendingCode = window.localStorage.getItem(PENDING_JOINING_CODE_STORAGE_KEY);
-      if (pendingCode) {
-        window.localStorage.removeItem(PENDING_JOINING_CODE_STORAGE_KEY);
-        setJoiningCode(pendingCode);
-        if (initialFullName.trim().length >= 2) {
-          void submitOnboarding(pendingCode, initialFullName);
+      if (lockedAccountType !== "canteen") {
+        const pendingCode = window.localStorage.getItem(PENDING_JOINING_CODE_STORAGE_KEY);
+        if (pendingCode) {
+          window.localStorage.removeItem(PENDING_JOINING_CODE_STORAGE_KEY);
+          setJoiningCode(pendingCode);
+          if (initialFullName.trim().length >= 2) {
+            void submitOnboarding(pendingCode, initialFullName);
+          }
         }
       }
     } catch {
@@ -200,6 +208,7 @@ export function OnboardingForm({
     initialCanteenName,
     initialCollegeName,
     initialFullName,
+    lockedAccountType,
     submitCanteenOnboarding,
     submitOnboarding,
   ]);
@@ -286,38 +295,40 @@ export function OnboardingForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-      <div className="grid grid-cols-2 gap-2 rounded-xl bg-stone-100 p-1">
-        <button
-          type="button"
-          onClick={() => {
-            setAccountType("student");
-            setErrorMessage(null);
-          }}
-          className={`rounded-lg px-3 py-2 text-sm font-semibold transition ${
-            accountType === "student"
-              ? "bg-white text-stone-900 shadow-sm"
-              : "text-stone-600 hover:text-stone-900"
-          }`}
-          disabled={isSubmitting}
-        >
-          Student
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setAccountType("canteen");
-            setErrorMessage(null);
-          }}
-          className={`rounded-lg px-3 py-2 text-sm font-semibold transition ${
-            accountType === "canteen"
-              ? "bg-white text-stone-900 shadow-sm"
-              : "text-stone-600 hover:text-stone-900"
-          }`}
-          disabled={isSubmitting}
-        >
-          College Canteen
-        </button>
-      </div>
+      {!lockedAccountType ? (
+        <div className="grid grid-cols-2 gap-2 rounded-xl bg-stone-100 p-1">
+          <button
+            type="button"
+            onClick={() => {
+              setAccountType("student");
+              setErrorMessage(null);
+            }}
+            className={`rounded-lg px-3 py-2 text-sm font-semibold transition ${
+              accountType === "student"
+                ? "bg-white text-stone-900 shadow-sm"
+                : "text-stone-600 hover:text-stone-900"
+            }`}
+            disabled={isSubmitting}
+          >
+            Student
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setAccountType("canteen");
+              setErrorMessage(null);
+            }}
+            className={`rounded-lg px-3 py-2 text-sm font-semibold transition ${
+              accountType === "canteen"
+                ? "bg-white text-stone-900 shadow-sm"
+                : "text-stone-600 hover:text-stone-900"
+            }`}
+            disabled={isSubmitting}
+          >
+            College Canteen
+          </button>
+        </div>
+      ) : null}
 
       <Alert tone="info">
         Signed in as <span className="font-semibold">{email}</span>.{" "}

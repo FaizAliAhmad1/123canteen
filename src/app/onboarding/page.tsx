@@ -3,7 +3,9 @@ import { redirect } from "next/navigation";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { OnboardingForm } from "@/components/auth/onboarding-form";
-import { resolveRoleDestination } from "@/lib/auth/redirects";
+import { Badge } from "@/components/ui/badge";
+import { MonitorIcon, SmartphoneIcon } from "@/components/ui/icons";
+import { parseAuthPortal, resolveRoleDestination } from "@/lib/auth/redirects";
 import { getAuthContext } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
@@ -33,8 +35,12 @@ export default async function OnboardingPage() {
     typeof ctx.user.user_metadata?.full_name === "string"
       ? ctx.user.user_metadata.full_name
       : "";
-  const metaAccountType =
-    ctx.user.user_metadata?.account_type === "canteen" ? "canteen" : "student";
+  const lockedAccountType = parseAuthPortal(
+    typeof ctx.user.user_metadata?.account_type === "string"
+      ? ctx.user.user_metadata.account_type
+      : null
+  );
+  const metaAccountType = lockedAccountType ?? "student";
   const metaCollegeName =
     typeof ctx.user.user_metadata?.college_name === "string"
       ? ctx.user.user_metadata.college_name
@@ -44,20 +50,44 @@ export default async function OnboardingPage() {
       ? ctx.user.user_metadata.canteen_name
       : "";
 
+  const isCanteen = metaAccountType === "canteen";
+  const logoutRedirect = lockedAccountType
+    ? `/login/${lockedAccountType}`
+    : "/login";
+
   return (
     <AuthShell
-      title="Complete College Onboarding"
+      badge={
+        lockedAccountType ? (
+          <Badge tone={isCanteen ? "neutral" : "brand"}>
+            {isCanteen ? (
+              <MonitorIcon className="h-3.5 w-3.5" />
+            ) : (
+              <SmartphoneIcon className="h-3.5 w-3.5" />
+            )}
+            {isCanteen ? "Canteen Admin Onboarding" : "Student Onboarding"}
+          </Badge>
+        ) : undefined
+      }
+      title={
+        lockedAccountType === "canteen"
+          ? "Complete Canteen Setup"
+          : lockedAccountType === "student"
+            ? "Complete Student Onboarding"
+            : "Complete College Onboarding"
+      }
       description={
-        metaAccountType === "canteen"
+        isCanteen
           ? "Confirm your college and canteen details to unlock your canteen dashboard."
           : "Verify your college joining code to unlock your student dashboard."
       }
-      topAction={<LogoutButton label="Sign Out" />}
+      topAction={<LogoutButton label="Sign Out" redirectTo={logoutRedirect} />}
     >
       <OnboardingForm
         email={ctx.user.email ?? ""}
         initialFullName={metaName}
         initialAccountType={metaAccountType}
+        lockedAccountType={lockedAccountType ?? undefined}
         initialCollegeName={metaCollegeName}
         initialCanteenName={metaCanteenName}
       />

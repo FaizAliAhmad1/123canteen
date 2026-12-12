@@ -32,12 +32,17 @@ export default async function HomePage() {
 
   let dashboardHref = "/login";
   let dashboardLabel = "Sign In";
+  let logoutRedirect = "/login";
   if (authCtx.status === "needs_onboarding") {
     dashboardHref = "/onboarding";
     dashboardLabel = "Complete College Onboarding";
+    const metaType = authCtx.user?.user_metadata?.account_type;
+    if (metaType === "canteen") logoutRedirect = "/login/canteen";
+    else if (metaType === "student") logoutRedirect = "/login/student";
   } else if (authCtx.status === "no_canteen_assignment") {
     dashboardHref = "/unauthorized?reason=no_canteen";
     dashboardLabel = "Check Account Access";
+    logoutRedirect = "/login/canteen";
   } else if (authCtx.status === "ready" && authCtx.profile) {
     dashboardHref = resolveRoleDestination(
       authCtx.profile.role,
@@ -48,6 +53,8 @@ export default async function HomePage() {
       authCtx.profile.role === "canteen_admin"
         ? "Open Canteen Dashboard"
         : "Open Student Dashboard";
+    logoutRedirect =
+      authCtx.profile.role === "canteen_admin" ? "/login/canteen" : "/login/student";
   }
 
   return (
@@ -61,15 +68,15 @@ export default async function HomePage() {
                 <LinkButton href={dashboardHref} size="sm">
                   {dashboardLabel}
                 </LinkButton>
-                <LogoutButton variant="outline" size="sm" />
+                <LogoutButton variant="outline" size="sm" redirectTo={logoutRedirect} />
               </>
             ) : (
               <>
-                <LinkButton href="/login" variant="outline" size="sm">
-                  Sign In
+                <LinkButton href="/login/student" variant="outline" size="sm">
+                  Student Login
                 </LinkButton>
-                <LinkButton href="/register" size="sm">
-                  Student Sign Up
+                <LinkButton href="/login/canteen" variant="secondary" size="sm">
+                  Canteen Login
                 </LinkButton>
               </>
             )}
@@ -138,12 +145,19 @@ export default async function HomePage() {
                   </LinkButton>
                 ) : (
                   <>
-                    <LinkButton href="/register" className="w-full justify-between">
+                    <LinkButton
+                      href="/register/student"
+                      className="w-full justify-between"
+                    >
                       <span>Student Sign Up</span>
                       <ArrowRightIcon className="h-4 w-4" />
                     </LinkButton>
-                    <LinkButton href="/login" variant="outline" className="w-full">
-                      Sign In
+                    <LinkButton
+                      href="/login/student"
+                      variant="outline"
+                      className="w-full"
+                    >
+                      Student Sign In
                     </LinkButton>
                   </>
                 )}
@@ -156,23 +170,43 @@ export default async function HomePage() {
                   <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-stone-100 text-stone-800">
                     <MonitorIcon className="h-5 w-5" />
                   </span>
-                  <Badge tone="neutral">Canteen Staff</Badge>
+                  <Badge tone="neutral">Canteen Admin</Badge>
                 </div>
                 <CardTitle>For Canteen Admins</CardTitle>
                 <CardDescription>
-                  Staff accounts are provisioned by the platform owner and automatically
-                  routed to their assigned canteen workspace on sign-in.
+                  Register your college canteen, get a campus joining code for students,
+                  and manage menus, live orders, and counter pickup tokens.
                 </CardDescription>
               </CardHeader>
-              <CardContent>
-                <LinkButton
-                  href={authCtx.user ? dashboardHref : "/login"}
-                  variant="secondary"
-                  className="w-full justify-between"
-                >
-                  <span>{authCtx.user ? dashboardLabel : "Staff Sign In"}</span>
-                  <ArrowRightIcon className="h-4 w-4" />
-                </LinkButton>
+              <CardContent className="flex flex-col gap-2 sm:flex-row">
+                {authCtx.user ? (
+                  <LinkButton
+                    href={dashboardHref}
+                    variant="secondary"
+                    className="w-full justify-between"
+                  >
+                    <span>{dashboardLabel}</span>
+                    <ArrowRightIcon className="h-4 w-4" />
+                  </LinkButton>
+                ) : (
+                  <>
+                    <LinkButton
+                      href="/register/canteen"
+                      variant="secondary"
+                      className="w-full justify-between"
+                    >
+                      <span>Admin Sign Up</span>
+                      <ArrowRightIcon className="h-4 w-4" />
+                    </LinkButton>
+                    <LinkButton
+                      href="/login/canteen"
+                      variant="outline"
+                      className="w-full"
+                    >
+                      Admin Sign In
+                    </LinkButton>
+                  </>
+                )}
               </CardContent>
             </Card>
           </div>

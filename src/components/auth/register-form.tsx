@@ -5,16 +5,18 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { PasswordField, TextField } from "@/components/ui/input";
+import type { AuthPortal } from "@/lib/auth/redirects";
 import { createClient } from "@/lib/supabase/client";
 
 export const PENDING_JOINING_CODE_STORAGE_KEY = "campusbite_pending_joining_code";
 export const PENDING_CANTEEN_ONBOARDING_STORAGE_KEY =
   "campusbite_pending_canteen_onboarding";
 
-type AccountType = "student" | "canteen";
+interface RegisterFormProps {
+  accountType: AuthPortal;
+}
 
-export function RegisterForm() {
-  const [accountType, setAccountType] = useState<AccountType>("student");
+export function RegisterForm({ accountType }: RegisterFormProps) {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -29,6 +31,9 @@ export function RegisterForm() {
   const [resendMessage, setResendMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isResending, setIsResending] = useState(false);
+
+  const isCanteen = accountType === "canteen";
+  const loginHref = isCanteen ? "/login/canteen" : "/login/student";
 
   useEffect(() => {
     if (resendCooldown <= 0) return;
@@ -54,13 +59,14 @@ export function RegisterForm() {
     if (password !== confirmPassword) {
       errors.confirmPassword = "Passwords do not match.";
     }
-    if (accountType === "student") {
+    if (!isCanteen) {
       if (cleanCode.length < 6) {
         errors.joiningCode = "Enter the college joining code provided by your campus.";
       }
     } else {
       if (collegeName.trim().length < 2) {
-        errors.collegeName = "Enter your college or university name (at least 2 characters).";
+        errors.collegeName =
+          "Enter your college or university name (at least 2 characters).";
       }
       if (canteenName.trim().length < 2) {
         errors.canteenName = "Enter your canteen name (at least 2 characters).";
@@ -92,7 +98,7 @@ export function RegisterForm() {
 
       // Store pending onboarding details locally so /onboarding can complete setup after email verification.
       try {
-        if (accountType === "student") {
+        if (!isCanteen) {
           window.localStorage.setItem(PENDING_JOINING_CODE_STORAGE_KEY, normalizedCode);
           window.localStorage.removeItem(PENDING_CANTEEN_ONBOARDING_STORAGE_KEY);
         } else {
@@ -117,18 +123,17 @@ export function RegisterForm() {
         password,
         options: {
           emailRedirectTo: `${origin}/auth/callback?next=/onboarding`,
-          data:
-            accountType === "canteen"
-              ? {
-                  full_name: normalizedName,
-                  account_type: "canteen",
-                  college_name: normalizedCollegeName,
-                  canteen_name: normalizedCanteenName,
-                }
-              : {
-                  full_name: normalizedName,
-                  account_type: "student",
-                },
+          data: isCanteen
+            ? {
+                full_name: normalizedName,
+                account_type: "canteen",
+                college_name: normalizedCollegeName,
+                canteen_name: normalizedCanteenName,
+              }
+            : {
+                full_name: normalizedName,
+                account_type: "student",
+              },
         },
       });
 
@@ -182,7 +187,9 @@ export function RegisterForm() {
           "Could not resend the verification email right now. Please wait a few minutes."
         );
       } else {
-        setResendMessage("Verification email resent. Please check your inbox and spam folder.");
+        setResendMessage(
+          "Verification email resent. Please check your inbox and spam folder."
+        );
         setResendCooldown(60);
       }
     } finally {
@@ -196,7 +203,8 @@ export function RegisterForm() {
         <Alert tone="success" title="Check your email to verify your account">
           If <span className="font-medium">{submittedEmail}</span> is eligible for
           registration, a verification link has been sent. Open the link in that email to
-          verify your address and complete your college onboarding.
+          verify your address and complete your{" "}
+          {isCanteen ? "canteen setup" : "student onboarding"}.
         </Alert>
 
         {resendMessage ? <Alert tone="info">{resendMessage}</Alert> : null}
@@ -215,10 +223,10 @@ export function RegisterForm() {
                 : "Resend verification email"}
           </Button>
           <Link
-            href="/login"
+            href={loginHref}
             className="text-center text-sm font-medium text-brand-700 hover:underline"
           >
-            Return to Sign In
+            {isCanteen ? "Return to Canteen Admin Sign In" : "Return to Student Sign In"}
           </Link>
         </div>
       </div>
@@ -229,46 +237,11 @@ export function RegisterForm() {
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       {formError ? <Alert tone="error">{formError}</Alert> : null}
 
-      <div className="grid grid-cols-2 gap-2 rounded-xl bg-stone-100 p-1">
-        <button
-          type="button"
-          onClick={() => {
-            setAccountType("student");
-            setFieldErrors({});
-            setFormError(null);
-          }}
-          className={`rounded-lg px-3 py-2 text-sm font-semibold transition ${
-            accountType === "student"
-              ? "bg-white text-stone-900 shadow-sm"
-              : "text-stone-600 hover:text-stone-900"
-          }`}
-          disabled={isSubmitting}
-        >
-          Student
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setAccountType("canteen");
-            setFieldErrors({});
-            setFormError(null);
-          }}
-          className={`rounded-lg px-3 py-2 text-sm font-semibold transition ${
-            accountType === "canteen"
-              ? "bg-white text-stone-900 shadow-sm"
-              : "text-stone-600 hover:text-stone-900"
-          }`}
-          disabled={isSubmitting}
-        >
-          College Canteen
-        </button>
-      </div>
-
       <TextField
         name="fullName"
         type="text"
         label="Full name"
-        placeholder="Aarav Sharma"
+        placeholder={isCanteen ? "Rajesh Kulkarni" : "Aarav Sharma"}
         autoComplete="name"
         required
         value={fullName}
@@ -280,8 +253,8 @@ export function RegisterForm() {
       <TextField
         name="email"
         type="email"
-        label="Email address"
-        placeholder="you@example.com"
+        label={isCanteen ? "Canteen admin email" : "Email address"}
+        placeholder={isCanteen ? "admin@canteen.edu" : "you@example.com"}
         hint="Personal or college email addresses are both supported."
         autoComplete="email"
         required
@@ -315,7 +288,7 @@ export function RegisterForm() {
         disabled={isSubmitting}
       />
 
-      {accountType === "student" ? (
+      {!isCanteen ? (
         <TextField
           name="joiningCode"
           type="text"
@@ -360,21 +333,29 @@ export function RegisterForm() {
         </>
       )}
 
-      <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
+      <Button
+        type="submit"
+        variant={isCanteen ? "secondary" : "primary"}
+        size="lg"
+        className="w-full"
+        disabled={isSubmitting}
+      >
         {isSubmitting
           ? "Creating account..."
-          : accountType === "canteen"
-            ? "Create Canteen Account"
+          : isCanteen
+            ? "Create Canteen Admin Account"
             : "Create Student Account"}
       </Button>
 
       <div className="border-t border-stone-200 pt-4 text-center text-sm text-stone-600">
-        Already registered?{" "}
+        {isCanteen
+          ? "Already have a canteen admin account?"
+          : "Already have a student account?"}{" "}
         <Link
-          href="/login"
+          href={loginHref}
           className="font-semibold text-brand-700 hover:text-brand-800 hover:underline"
         >
-          Sign in
+          {isCanteen ? "Sign in as Canteen Admin" : "Sign in as Student"}
         </Link>
       </div>
     </form>

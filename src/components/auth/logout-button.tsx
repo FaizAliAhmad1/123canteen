@@ -12,6 +12,7 @@ interface LogoutButtonProps {
   size?: "sm" | "md";
   className?: string;
   label?: string;
+  redirectTo?: string;
 }
 
 export function LogoutButton({
@@ -19,6 +20,7 @@ export function LogoutButton({
   size = "sm",
   className,
   label = "Sign Out",
+  redirectTo = "/login",
 }: LogoutButtonProps) {
   const router = useRouter();
   const [isPending, setIsPending] = useState(false);
@@ -34,7 +36,7 @@ export function LogoutButton({
       await supabase.auth.signOut();
       await fetch("/api/auth/logout", { method: "POST" });
     } finally {
-      router.replace("/login");
+      router.replace(redirectTo);
       router.refresh();
     }
   }

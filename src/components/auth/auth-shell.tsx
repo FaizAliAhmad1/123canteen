@@ -7,6 +7,7 @@ interface AuthShellProps {
   title: string;
   description: string;
   children: ReactNode;
+  badge?: ReactNode;
   footer?: ReactNode;
   topAction?: ReactNode;
 }
@@ -15,6 +16,7 @@ export function AuthShell({
   title,
   description,
   children,
+  badge,
   footer,
   topAction,
 }: AuthShellProps) {
@@ -35,6 +37,7 @@ export function AuthShell({
 
         <Card className="border-stone-200/90 shadow-soft">
           <CardHeader className="pb-4">
+            {badge ? <div className="mb-2">{badge}</div> : null}
             <CardTitle className="text-xl font-bold tracking-tight text-stone-900">
               {title}
             </CardTitle>

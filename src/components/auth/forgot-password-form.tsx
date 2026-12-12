@@ -5,9 +5,15 @@ import { useState, type FormEvent } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/input";
+import type { AuthPortal } from "@/lib/auth/redirects";
 import { createClient } from "@/lib/supabase/client";
 
-export function ForgotPasswordForm() {
+interface ForgotPasswordFormProps {
+  portal?: AuthPortal;
+}
+
+export function ForgotPasswordForm({ portal }: ForgotPasswordFormProps) {
+  const loginHref = portal ? `/login/${portal}` : "/login";
   const [email, setEmail] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
@@ -57,7 +63,7 @@ export function ForgotPasswordForm() {
           you will receive a password reset link shortly. Check your inbox and spam folder.
         </Alert>
         <Link
-          href="/login"
+          href={loginHref}
           className="block text-center text-sm font-semibold text-brand-700 hover:underline"
         >
           Back to Sign In
@@ -89,7 +95,7 @@ export function ForgotPasswordForm() {
       <div className="text-center text-sm text-stone-600">
         Remembered your password?{" "}
         <Link
-          href="/login"
+          href={loginHref}
           className="font-semibold text-brand-700 hover:text-brand-800 hover:underline"
         >
           Sign in

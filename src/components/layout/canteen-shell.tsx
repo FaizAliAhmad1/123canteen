@@ -199,7 +199,11 @@ function CanteenShellInner({
               <p className="font-semibold text-stone-800">{collegeName}</p>
               <p className="mt-0.5 truncate text-stone-600">{staffName}</p>
             </div>
-            <LogoutButton variant="outline" className="min-h-[44px] w-full" />
+            <LogoutButton
+              variant="outline"
+              className="min-h-[44px] w-full"
+              redirectTo="/login/canteen"
+            />
           </div>
         </div>
       </aside>
@@ -239,7 +243,11 @@ function CanteenShellInner({
               </div>
 
               <div className="border-t border-stone-200 pt-4">
-                <LogoutButton variant="outline" className="min-h-[44px] w-full" />
+                <LogoutButton
+                  variant="outline"
+                  className="min-h-[44px] w-full"
+                  redirectTo="/login/canteen"
+                />
               </div>
             </div>
           </div>
@@ -393,6 +401,7 @@ function CanteenShellInner({
                     <LogoutButton
                       variant="ghost"
                       className="min-h-[40px] w-full justify-start px-3 text-red-700 hover:bg-red-50 hover:text-red-800"
+                      redirectTo="/login/canteen"
                     />
                   </div>
                 </div>

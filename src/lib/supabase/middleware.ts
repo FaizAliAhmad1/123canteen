@@ -1,10 +1,22 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { resolveRoleDestination, sanitizeRedirectPath } from "@/lib/auth/redirects";
+import {
+  resolveLoginPathForPath,
+  resolveRoleDestination,
+  sanitizeRedirectPath,
+} from "@/lib/auth/redirects";
 import { getSupabasePublicConfig } from "@/lib/env";
 import type { Database } from "@/types/database";
 
-const AUTH_ENTRY_PATHS = new Set(["/login", "/register", "/forgot-password"]);
+const AUTH_ENTRY_PATHS = new Set([
+  "/login",
+  "/login/student",
+  "/login/canteen",
+  "/register",
+  "/register/student",
+  "/register/canteen",
+  "/forgot-password",
+]);
 
 function redirectWithCookies(
   targetPath: string,
@@ -65,10 +77,11 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
   if (!user) {
     if (isProtectedRoute) {
       const requested = sanitizeRedirectPath(`${pathname}${search}`, "/");
+      const baseLogin = resolveLoginPathForPath(pathname);
       const loginPath =
         requested && requested !== "/"
-          ? `/login?redirectTo=${encodeURIComponent(requested)}`
-          : "/login";
+          ? `${baseLogin}?redirectTo=${encodeURIComponent(requested)}`
+          : baseLogin;
       return redirectWithCookies(loginPath, request, supabaseResponse);
     }
     return supabaseResponse;

@@ -159,7 +159,7 @@ export async function requireStudentContext(
   const ctx = await getAuthContext();
 
   if (ctx.status === "unauthenticated" || !ctx.user) {
-    redirect("/login");
+    redirect("/login/student");
   }
 
   if (ctx.status === "needs_onboarding" || !ctx.profile) {
@@ -221,7 +221,7 @@ export async function requireCanteenAdminContext(
   const ctx = await getAuthContext();
 
   if (ctx.status === "unauthenticated" || !ctx.user) {
-    redirect("/login");
+    redirect("/login/canteen");
   }
 
   if (ctx.status === "needs_onboarding" || !ctx.profile) {

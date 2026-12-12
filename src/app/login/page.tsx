@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AuthShell } from "@/components/auth/auth-shell";
-import { LoginForm } from "@/components/auth/login-form";
-import { resolveRoleDestination, sanitizeRedirectPath } from "@/lib/auth/redirects";
-import { getAuthContext } from "@/lib/auth/session";
+import { PortalSelector } from "@/components/auth/portal-selector";
+import { redirectIfAuthenticated } from "@/lib/auth/auth-pages";
+import { resolveLoginPathForPath, sanitizeRedirectPath } from "@/lib/auth/redirects";
 
 export const dynamic = "force-dynamic";
 
@@ -19,29 +19,23 @@ export default async function LoginPage({
   const params = await searchParams;
   const safeRedirect = sanitizeRedirectPath(params.redirectTo, "");
 
-  const ctx = await getAuthContext();
-  if (ctx.status === "needs_onboarding") {
-    redirect("/onboarding");
-  }
-  if (ctx.status === "no_canteen_assignment") {
-    redirect("/unauthorized?reason=no_canteen");
-  }
-  if (ctx.status === "ready" && ctx.profile) {
-    redirect(
-      resolveRoleDestination(
-        ctx.profile.role,
-        safeRedirect,
-        ctx.activeCanteens.length > 0
-      )
-    );
+  await redirectIfAuthenticated(safeRedirect || null);
+
+  if (safeRedirect) {
+    const portalLogin = resolveLoginPathForPath(safeRedirect);
+    if (portalLogin !== "/login") {
+      const nextParams = new URLSearchParams({ redirectTo: safeRedirect });
+      if (params.error) nextParams.set("error", params.error);
+      redirect(`${portalLogin}?${nextParams.toString()}`);
+    }
   }
 
   return (
     <AuthShell
-      title="Sign in to CampusBite"
-      description="Use your email and password to access your student or canteen staff account."
+      title="Choose Sign In Portal"
+      description="Student and Canteen Admin portals have separate sign-in pages."
     >
-      <LoginForm redirectTo={safeRedirect || undefined} initialError={params.error} />
+      <PortalSelector mode="login" />
     </AuthShell>
   );
 }

@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { AuthShell } from "@/components/auth/auth-shell";
-import { RegisterForm } from "@/components/auth/register-form";
-import { resolveRoleDestination } from "@/lib/auth/redirects";
-import { getAuthContext } from "@/lib/auth/session";
+import { PortalSelector } from "@/components/auth/portal-selector";
+import { redirectIfAuthenticated } from "@/lib/auth/auth-pages";
 
 export const dynamic = "force-dynamic";
 
@@ -12,25 +10,14 @@ export const metadata: Metadata = {
 };
 
 export default async function RegisterPage() {
-  const ctx = await getAuthContext();
-  if (ctx.status === "needs_onboarding") {
-    redirect("/onboarding");
-  }
-  if (ctx.status === "no_canteen_assignment") {
-    redirect("/unauthorized?reason=no_canteen");
-  }
-  if (ctx.status === "ready" && ctx.profile) {
-    redirect(
-      resolveRoleDestination(ctx.profile.role, null, ctx.activeCanteens.length > 0)
-    );
-  }
+  await redirectIfAuthenticated(null);
 
   return (
     <AuthShell
-      title="Create Your Account"
-      description="Sign up as a student with your campus joining code or register your college canteen."
+      title="Choose Sign Up Portal"
+      description="Select whether you are creating a Student account or a Canteen Admin account."
     >
-      <RegisterForm />
+      <PortalSelector mode="register" />
     </AuthShell>
   );
 }

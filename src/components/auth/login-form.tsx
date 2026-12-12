@@ -6,28 +6,35 @@ import { useState, type FormEvent } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { PasswordField, TextField } from "@/components/ui/input";
+import type { AuthPortal } from "@/lib/auth/redirects";
 import { createClient } from "@/lib/supabase/client";
 
 interface LoginFormProps {
+  portal: AuthPortal;
   redirectTo?: string;
   initialError?: string;
 }
 
-export function LoginForm({ redirectTo, initialError }: LoginFormProps) {
+export function LoginForm({ portal, redirectTo, initialError }: LoginFormProps) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(initialError ?? null);
+  const [mismatchLoginHref, setMismatchLoginHref] = useState<string | null>(null);
   const [needsVerification, setNeedsVerification] = useState(false);
   const [resendStatus, setResendStatus] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isResending, setIsResending] = useState(false);
+
+  const isCanteen = portal === "canteen";
+  const registerHref = isCanteen ? "/register/canteen" : "/register/student";
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (isSubmitting) return;
 
     setErrorMessage(null);
+    setMismatchLoginHref(null);
     setResendStatus(null);
     setNeedsVerification(false);
 
@@ -59,17 +66,35 @@ export function LoginForm({ redirectTo, initialError }: LoginFormProps) {
       }
 
       const params = new URLSearchParams();
+      params.set("portal", portal);
       if (redirectTo) {
         params.set("redirectTo", redirectTo);
       }
 
-      const destRes = await fetch(
-        `/api/auth/destination${params.toString() ? `?${params.toString()}` : ""}`,
-        { cache: "no-store" }
-      );
-      const destJson = (await destRes.json()) as { destination?: string };
-      const target = destJson.destination ?? "/";
+      const destRes = await fetch(`/api/auth/destination?${params.toString()}`, {
+        cache: "no-store",
+      });
+      const destJson = (await destRes.json()) as {
+        destination?: string;
+        mismatch?: boolean;
+        message?: string;
+        loginPath?: string;
+      };
 
+      if (destJson.mismatch) {
+        await supabase.auth.signOut().catch(() => null);
+        await fetch("/api/auth/logout", { method: "POST" }).catch(() => null);
+        setMismatchLoginHref(
+          destJson.loginPath ?? (isCanteen ? "/login/student" : "/login/canteen")
+        );
+        setErrorMessage(
+          destJson.message ??
+            "This account belongs to the other portal. Please use its dedicated sign-in page."
+        );
+        return;
+      }
+
+      const target = destJson.destination ?? "/";
       router.replace(target);
       router.refresh();
     } catch {
@@ -114,6 +139,16 @@ export function LoginForm({ redirectTo, initialError }: LoginFormProps) {
       {errorMessage ? (
         <Alert tone="error">
           <p>{errorMessage}</p>
+          {mismatchLoginHref ? (
+            <Link
+              href={mismatchLoginHref}
+              className="mt-2 inline-block text-xs font-semibold underline underline-offset-4 hover:text-red-950"
+            >
+              {isCanteen
+                ? "Go to Student Sign In →"
+                : "Go to Canteen Admin Sign In →"}
+            </Link>
+          ) : null}
           {needsVerification ? (
             <button
               type="button"
@@ -132,8 +167,8 @@ export function LoginForm({ redirectTo, initialError }: LoginFormProps) {
       <TextField
         name="email"
         type="email"
-        label="Email address"
-        placeholder="you@example.com"
+        label={isCanteen ? "Canteen admin email" : "Student email address"}
+        placeholder={isCanteen ? "admin@canteen.edu" : "student@example.com"}
         autoComplete="email"
         required
         value={email}
@@ -154,7 +189,7 @@ export function LoginForm({ redirectTo, initialError }: LoginFormProps) {
         />
         <div className="flex justify-end">
           <Link
-            href="/forgot-password"
+            href={`/forgot-password?portal=${portal}`}
             className="text-xs font-medium text-brand-700 hover:text-brand-800 hover:underline"
           >
             Forgot password?
@@ -162,17 +197,27 @@ export function LoginForm({ redirectTo, initialError }: LoginFormProps) {
         </div>
       </div>
 
-      <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
-        {isSubmitting ? "Signing in..." : "Sign In"}
+      <Button
+        type="submit"
+        variant={isCanteen ? "secondary" : "primary"}
+        size="lg"
+        className="w-full"
+        disabled={isSubmitting}
+      >
+        {isSubmitting
+          ? "Signing in..."
+          : isCanteen
+            ? "Sign In as Canteen Admin"
+            : "Sign In as Student"}
       </Button>
 
       <div className="border-t border-stone-200 pt-4 text-center text-sm text-stone-600">
-        New student?{" "}
+        {isCanteen ? "New college canteen?" : "New student?"}{" "}
         <Link
-          href="/register"
+          href={registerHref}
           className="font-semibold text-brand-700 hover:text-brand-800 hover:underline"
         >
-          Create a student account
+          {isCanteen ? "Create a canteen admin account" : "Create a student account"}
         </Link>
       </div>
     </form>

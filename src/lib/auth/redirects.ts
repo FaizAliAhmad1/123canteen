@@ -1,5 +1,14 @@
 import type { UserRole } from "@/types";
 
+export type AuthPortal = "student" | "canteen";
+
+export function parseAuthPortal(value: string | null | undefined): AuthPortal | null {
+  if (value === "student" || value === "canteen") {
+    return value;
+  }
+  return null;
+}
+
 /**
  * Validates that a redirect target is a safe local relative path on this origin.
  * Rejects protocol-relative URLs (//evil.com), external origins, and backslashes.
@@ -27,6 +36,22 @@ export function sanitizeRedirectPath(
   } catch {
     return fallback;
   }
+}
+
+/**
+ * Maps a protected route path to its portal-specific login page.
+ */
+export function resolveLoginPathForPath(
+  requestedPath: string | null | undefined
+): string {
+  const safe = sanitizeRedirectPath(requestedPath, "/");
+  if (safe === "/canteen" || safe.startsWith("/canteen/")) {
+    return "/login/canteen";
+  }
+  if (safe === "/student" || safe.startsWith("/student/")) {
+    return "/login/student";
+  }
+  return "/login";
 }
 
 /**

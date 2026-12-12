@@ -39,7 +39,11 @@ export default async function StudentProfilePage() {
           <CardDescription>Sign out of CampusBite on this device.</CardDescription>
         </CardHeader>
         <CardContent>
-          <LogoutButton variant="outline" className="min-h-[44px] w-full" />
+          <LogoutButton
+            variant="outline"
+            className="min-h-[44px] w-full"
+            redirectTo="/login/student"
+          />
         </CardContent>
       </Card>
     </div>
